@@ -1,0 +1,235 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Customer Churn BI{% endblock %}
+{% block page_heading %}Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- JUDUL DASHBOARD -->
+<div class="page-intro">
+    <h1>Customer Churn Dashboard</h1>
+    <p>
+        Ringkasan data pelanggan dan analisis performa model
+        untuk mengetahui kemungkinan pelanggan berhenti menggunakan layanan.
+    </p>
+</div>
+
+<!-- RINGKASAN PELANGGAN -->
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <p>Total Pelanggan</p>
+            <h2>{{ "{:,.0f}".format(total) }}</h2>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <p>Pelanggan Churn</p>
+            <h2>{{ "{:,.0f}".format(churn) }}</h2>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <p>Tidak Churn</p>
+            <h2>{{ "{:,.0f}".format(non_churn) }}</h2>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <p>Churn Rate</p>
+            <h2>{{ "%.2f"|format(churn_rate) }}%</h2>
+        </div>
+    </div>
+
+</div>
+
+<!-- GRAFIK TENURE -->
+<div class="chart-grid">
+
+    <div class="chart-card full">
+        <h3 class="chart-title">Churn Berdasarkan Tenure</h3>
+        <p class="chart-subtitle">
+            Persentase churn pelanggan berdasarkan lama berlangganan.
+            Arahkan kursor ke titik grafik untuk melihat detail pelanggan.
+        </p>
+
+        <div class="chart-container">
+            <canvas id="tenureChart"></canvas>
+        </div>
+    </div>
+
+</div>
+
+<!-- EVALUASI MODEL -->
+<div class="section-heading">
+    <h2>Evaluasi Performa Model</h2>
+    <p>
+        Hasil pengujian model Random Forest Classifier.
+    </p>
+</div>
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <p>Accuracy</p>
+            <h2>98.67%</h2>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <p>Precision</p>
+            <h2>96.79%</h2>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <p>Recall</p>
+            <h2>95.26%</h2>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <p>F1-Score</p>
+            <h2>96.02%</h2>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-info">
+            <p>ROC-AUC</p>
+            <h2>99.93%</h2>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+    // Data grafik dari Flask
+    const tenureLabels = {{ tenure_labels | tojson }};
+    const tenureValues = {{ tenure_values | tojson }};
+    const tenureChurnCounts = {{ tenure_churn_counts | tojson }};
+    const tenureTotalCounts = {{ tenure_total_counts | tojson }};
+
+    // Grafik Churn Berdasarkan Tenure
+    new Chart(document.getElementById('tenureChart'), {
+
+        type: 'line',
+
+        data: {
+            labels: tenureLabels,
+
+            datasets: [{
+                label: 'Churn Rate',
+                data: tenureValues,
+
+                borderColor: '#873D50',
+                backgroundColor: 'rgba(135, 61, 80, 0.12)',
+
+                borderWidth: 3,
+
+                pointBackgroundColor: '#C49A53',
+                pointBorderColor: '#873D50',
+
+                pointRadius: 6,
+                pointHoverRadius: 9,
+
+                fill: true,
+                tension: 0.35
+            }]
+        },
+
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+
+            interaction: {
+                mode: 'nearest',
+                intersect: true
+            },
+
+            plugins: {
+
+                legend: {
+                    display: false
+                },
+
+                tooltip: {
+
+                    displayColors: false,
+
+                    callbacks: {
+
+                        // Judul tooltip
+                        title: function(context) {
+                            return 'Kelompok Tenure: ' +
+                                context[0].label;
+                        },
+
+                        // Informasi tambahan
+                        label: function(context) {
+
+                            const index = context.dataIndex;
+
+                            const churnRate = Number(
+                                tenureValues[index]
+                            ).toFixed(2);
+
+                            const jumlahChurn =
+                                tenureChurnCounts[index];
+
+                            const totalPelanggan =
+                                tenureTotalCounts[index];
+
+                            return [
+                                'Churn Rate: ' + churnRate + '%',
+                                'Jumlah pelanggan churn: ' + jumlahChurn,
+                                'Total pelanggan: ' + totalPelanggan
+                            ];
+                        }
+                    }
+                }
+            },
+
+            scales: {
+
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Lama Berlangganan (Bulan)'
+                    }
+                },
+
+                y: {
+                    beginAtZero: true,
+
+                    title: {
+                        display: true,
+                        text: 'Churn Rate (%)'
+                    },
+
+                    ticks: {
+                        callback: function(value) {
+                            return value + '%';
+                        }
+                    }
+                }
+            }
+        }
+    });
+</script>
+
+{% endblock %}

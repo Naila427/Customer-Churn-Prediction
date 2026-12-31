@@ -1,0 +1,229 @@
+
+{% extends "base.html" %}
+
+{% block title %}Analisis Tambahan | Customer Churn BI{% endblock %}
+{% block page_heading %}Analisis Tambahan{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <h1>Analisis Faktor Customer Churn</h1>
+    <p>
+        Analisis tingkat churn berdasarkan karakteristik dan perilaku pelanggan
+        untuk mengetahui faktor yang berkaitan dengan kemungkinan pelanggan berhenti.
+    </p>
+</div>
+
+<!-- ANALISIS KATEGORI -->
+<div class="chart-grid">
+
+    <div class="chart-card">
+        <h3 class="chart-title">Churn Berdasarkan Komplain</h3>
+        <p class="chart-subtitle">
+            Perbandingan persentase churn antara pelanggan yang komplain dan tidak.
+        </p>
+        <div class="chart-container">
+            <canvas id="complainChart"></canvas>
+        </div>
+    </div>
+
+    <div class="chart-card">
+        <h3 class="chart-title">Churn Berdasarkan Perangkat Login</h3>
+        <p class="chart-subtitle">
+            Persentase churn berdasarkan perangkat yang digunakan pelanggan.
+        </p>
+        <div class="chart-container">
+            <canvas id="deviceChart"></canvas>
+        </div>
+    </div>
+
+    <div class="chart-card">
+        <h3 class="chart-title">Churn Berdasarkan Metode Pembayaran</h3>
+        <p class="chart-subtitle">
+            Perbandingan tingkat churn pada setiap metode pembayaran.
+        </p>
+        <div class="chart-container">
+            <canvas id="paymentChart"></canvas>
+        </div>
+    </div>
+
+    <div class="chart-card">
+        <h3 class="chart-title">Churn Berdasarkan Kategori Produk</h3>
+        <p class="chart-subtitle">
+            Persentase churn berdasarkan kategori produk yang dipesan.
+        </p>
+        <div class="chart-container">
+            <canvas id="categoryChart"></canvas>
+        </div>
+    </div>
+
+    <!-- STATUS PERNIKAHAN -->
+    <div class="chart-card">
+        <h3 class="chart-title">Churn Berdasarkan Status Pernikahan</h3>
+        <p class="chart-subtitle">
+            Perbandingan persentase churn berdasarkan status pernikahan pelanggan.
+        </p>
+        <div class="chart-container">
+            <canvas id="maritalChart"></canvas>
+        </div>
+    </div>
+
+    <!-- FEATURE IMPORTANCE -->
+    <div class="chart-card">
+        <h3 class="chart-title">Feature Importance</h3>
+        <p class="chart-subtitle">
+            Delapan fitur teratas berdasarkan kontribusinya
+            dalam model Random Forest Classifier.
+        </p>
+        <div class="chart-container">
+            <canvas id="importanceChart"></canvas>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
+
+
+{% block scripts %}
+
+<script>
+    const analysisData = {{ category_analysis | tojson }};
+
+    // Membuat grafik churn kategori
+    function createChurnChart(canvasId, feature, color, horizontal = false) {
+        const data = analysisData[feature];
+
+        if (!data) {
+            console.error(`Data untuk ${feature} tidak ditemukan.`);
+            return;
+        }
+
+        new Chart(document.getElementById(canvasId), {
+            type: 'bar',
+
+            data: {
+                labels: data.labels,
+                datasets: [{
+                    label: 'Churn Rate (%)',
+                    data: data.values,
+                    backgroundColor: color,
+                    borderRadius: 6,
+                    barThickness: 30
+                }]
+            },
+
+            options: {
+                indexAxis: horizontal ? 'y' : 'x',
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return 'Churn Rate: ' +
+                                    Number(context.raw).toFixed(2) + '%';
+                            }
+                        }
+                    }
+                },
+
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        max: horizontal ? 100 : undefined,
+                        ticks: {
+                            callback: function(value) {
+                                return horizontal ? value + '%' : value;
+                            }
+                        }
+                    },
+
+                    y: {
+                        beginAtZero: true,
+                        max: horizontal ? undefined : 100,
+                        ticks: {
+                            callback: function(value) {
+                                return horizontal ? value : value + '%';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Grafik vertikal
+    createChurnChart('complainChart', 'Complain', '#873D50');
+    createChurnChart('deviceChart', 'PreferredLoginDevice', '#C49A53');
+    createChurnChart('maritalChart', 'MaritalStatus', '#873D50');
+
+    // Grafik horizontal
+    createChurnChart(
+        'paymentChart',
+        'PreferredPaymentMode',
+        '#C49A53',
+        true
+    );
+
+    createChurnChart(
+        'categoryChart',
+        'PreferedOrderCat',
+        '#873D50',
+        true
+    );
+
+    // Feature Importance
+    new Chart(document.getElementById('importanceChart'), {
+        type: 'bar',
+
+        data: {
+            labels: {{ importance_labels | tojson }},
+
+            datasets: [{
+                label: 'Feature Importance',
+                data: {{ importance_values | tojson }},
+                backgroundColor: '#C49A53',
+                borderRadius: 5,
+                barThickness: 17
+            }]
+        },
+
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return 'Importance: ' +
+                                Number(context.raw).toFixed(4);
+                        }
+                    }
+                }
+            },
+
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Importance Score'
+                    }
+                }
+            }
+        }
+    });
+
+</script>
+
+{% endblock %}

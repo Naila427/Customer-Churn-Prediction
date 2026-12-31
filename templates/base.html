@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}Customer Churn BI{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="app-container">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+            <div class="brand-icon">
+                <i class="fas fa-chart-line"></i>
+            </div>
+
+            <div>
+                <h2>Churn BI</h2>
+                <span>Business Intelligence</span>
+            </div>
+        </div>
+
+        <div class="sidebar-menu">
+
+            <p class="menu-label">MENU UTAMA</p>
+
+            <!-- DASHBOARD -->
+            <a href="{{ url_for('dashboard') }}"
+               class="menu-link {% if request.endpoint == 'dashboard' %}active{% endif %}">
+                <i class="fas fa-house"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <!-- ANALISIS TAMBAHAN -->
+            <a href="{{ url_for('analysis') }}"
+               class="menu-link {% if request.endpoint == 'analysis' %}active{% endif %}">
+                <i class="fas fa-chart-column"></i>
+                <span>Analisis Tambahan</span>
+            </a>
+
+            <!-- PREDICTION -->
+            <a href="{{ url_for('prediction') }}"
+               class="menu-link {% if request.endpoint in ['prediction', 'predict'] %}active{% endif %}">
+                <i class="fas fa-brain"></i>
+                <span>Prediction</span>
+            </a>
+
+        </div>
+
+        <div class="sidebar-footer">
+            <i class="fas fa-circle-check"></i>
+            <span>Customer Churn Analysis</span>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <span class="topbar-label">BUSINESS INTELLIGENCE</span>
+                <h3>{% block page_heading %}Dashboard{% endblock %}</h3>
+            </div>
+        </header>
+
+        <section class="content">
+            {% block content %}
+            {% endblock %}
+        </section>
+
+    </main>
+
+</div>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+{% block scripts %}
+{% endblock %}
+
+</body>
+</html>

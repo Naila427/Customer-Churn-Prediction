@@ -1,0 +1,160 @@
+
+{% extends "base.html" %}
+
+{% block title %}Prediction | Customer Churn BI{% endblock %}
+{% block page_heading %}Prediction{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <h1>Prediksi Customer Churn</h1>
+    <p>
+        Masukkan karakteristik pelanggan untuk mengetahui
+        potensi pelanggan berhenti menggunakan layanan.
+    </p>
+</div>
+
+<div class="form-card">
+
+    <h3 class="section-title">Informasi Pelanggan</h3>
+
+    <p class="chart-subtitle">
+        Isi 8 fitur utama berikut. Sepuluh fitur lainnya
+        menggunakan nilai referensi dari data pelatihan.
+    </p>
+
+    <form id="predictionForm"
+          action="{{ url_for('predict') }}"
+          method="POST">
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label for="Tenure">Tenure (Bulan)</label>
+                <input
+                    type="number"
+                    id="Tenure"
+                    name="Tenure"
+                    min="0"
+                    step="any"
+                    value="{{ defaults.Tenure }}"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label for="CashbackAmount">Cashback Amount</label>
+                <input
+                    type="number"
+                    id="CashbackAmount"
+                    name="CashbackAmount"
+                    min="0"
+                    step="any"
+                    value="{{ defaults.CashbackAmount }}"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label for="Complain">Keluhan Pelanggan</label>
+                <select id="Complain" name="Complain" required>
+                    <option value="0">Tidak Mengeluh</option>
+                    <option value="1">Mengeluh</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="WarehouseToHome">Jarak Gudang ke Rumah</label>
+                <input
+                    type="number"
+                    id="WarehouseToHome"
+                    name="WarehouseToHome"
+                    min="0"
+                    step="any"
+                    value="{{ defaults.WarehouseToHome }}"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label for="PreferedOrderCat">Kategori Pesanan</label>
+                <select
+                    id="PreferedOrderCat"
+                    name="PreferedOrderCat"
+                    required>
+
+                    {% for category in category_options.PreferedOrderCat %}
+                    <option
+                        value="{{ category }}"
+                        {% if category == defaults.PreferedOrderCat %}
+                        selected
+                        {% endif %}>
+                        {{ category }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="DaySinceLastOrder">
+                    Hari Sejak Pesanan Terakhir
+                </label>
+                <input
+                    type="number"
+                    id="DaySinceLastOrder"
+                    name="DaySinceLastOrder"
+                    min="0"
+                    step="any"
+                    value="{{ defaults.DaySinceLastOrder }}"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label for="NumberOfAddress">Jumlah Alamat</label>
+                <input
+                    type="number"
+                    id="NumberOfAddress"
+                    name="NumberOfAddress"
+                    min="0"
+                    step="any"
+                    value="{{ defaults.NumberOfAddress }}"
+                    required>
+            </div>
+
+            <div class="form-group">
+                <label for="SatisfactionScore">Skor Kepuasan (1–5)</label>
+                <select
+                    id="SatisfactionScore"
+                    name="SatisfactionScore"
+                    required>
+
+                    {% for score in range(1, 6) %}
+                    <option
+                        value="{{ score }}"
+                        {% if score == defaults.SatisfactionScore %}
+                        selected
+                        {% endif %}>
+                        {{ score }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+        </div>
+
+        <div class="form-note">
+            <i class="fas fa-info-circle"></i>
+            Prediksi menggunakan seluruh 18 fitur model.
+            Sepuluh fitur yang tidak ditampilkan menggunakan
+            nilai referensi otomatis.
+        </div>
+
+        <button type="submit" class="btn-primary">
+            <i class="fas fa-magnifying-glass-chart"></i>
+            Prediksi Sekarang
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}

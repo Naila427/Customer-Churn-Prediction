@@ -1,0 +1,70 @@
+
+{% extends "base.html" %}
+
+{% block title %}Hasil Prediksi | Customer Churn BI{% endblock %}
+{% block page_heading %}Hasil Prediksi Churn{% endblock %}
+
+{% block content %}
+
+<div class="page-intro">
+    <h1>Hasil Prediksi Pelanggan</h1>
+    <p>
+        Berikut hasil analisis berdasarkan karakteristik
+        pelanggan yang telah dimasukkan.
+    </p>
+</div>
+
+<div class="result-card">
+
+    {% if result == "Berisiko Churn" %}
+
+        <div class="result-icon" style="color: #C65C65;">
+            <i class="fas fa-triangle-exclamation"></i>
+        </div>
+
+        <span class="badge badge-danger">Perlu Perhatian</span>
+
+    {% else %}
+
+        <div class="result-icon" style="color: #4F8A70;">
+            <i class="fas fa-circle-check"></i>
+        </div>
+
+        <span class="badge badge-success">Kondisi Baik</span>
+
+    {% endif %}
+
+    <h1>{{ result }}</h1>
+
+    <p>
+        {% if result == "Berisiko Churn" %}
+            Pelanggan diprediksi berpotensi berhenti menggunakan layanan.
+            Perusahaan dapat mempertimbangkan strategi retensi pelanggan.
+        {% else %}
+            Pelanggan diprediksi tidak berisiko berhenti menggunakan layanan.
+            Perusahaan dapat mempertahankan kualitas pelayanan.
+        {% endif %}
+    </p>
+
+    <div class="result-probability">
+        {{ probability }}%
+    </div>
+
+    <p class="chart-subtitle">
+        Probabilitas pelanggan termasuk kelas Churn.
+    </p>
+
+    <div style="margin-top: 25px;">
+        <a href="{{ url_for('prediction') }}" class="btn-primary">
+            <i class="fas fa-rotate"></i>
+            Prediksi Ulang
+        </a>
+
+        <a href="{{ url_for('dashboard') }}" class="btn-secondary">
+            Kembali ke Dashboard
+        </a>
+    </div>
+
+</div>
+
+{% endblock %}
